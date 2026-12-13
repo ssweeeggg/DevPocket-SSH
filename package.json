@@ -1,0 +1,65 @@
+{
+  "name": "devpocket-ssh",
+  "productName": "DevPocket SSH",
+  "version": "1.0.0",
+  "description": "DevPocket SSH: fast SSH terminal and SFTP file browser for Windows.",
+  "author": "DevPocket",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "npm run build:renderer && electron .",
+    "build:renderer": "esbuild renderer/app.js --bundle --outfile=renderer/bundle.js --format=iife --target=chrome120 && node scripts/copy-assets.js",
+    "dist": "npm run build:renderer && electron-builder --win"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^5.5.0",
+    "ssh2": "^1.16.0"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.25.0"
+  },
+  "build": {
+    "appId": "com.devpocket.ssh",
+    "productName": "DevPocket SSH",
+    "asar": true,
+    "compression": "normal",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "executableName": "DevPocket SSH",
+      "requestedExecutionLevel": "asInvoker",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DevPocket SSH",
+      "artifactName": "DevPocket-SSH-Setup-${version}.${ext}",
+      "installerIcon": "build/icon.png",
+      "uninstallerIcon": "build/icon.png"
+    }
+  }
+}

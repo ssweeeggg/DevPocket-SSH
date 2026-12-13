@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+smoke-*.png
+e2e-*.png
+renderer/bundle.js
+renderer/vendor/

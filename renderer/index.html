@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self';" />
+  <title>DevPocket SSH</title>
+  <link rel="stylesheet" href="vendor/xterm.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <img class="brand-logo" src="assets/logo1.png" alt="" />
+        <div class="brand-text">
+          <b>DevPocket</b>
+          <span>SSH</span>
+        </div>
+      </div>
+
+      <div class="sidebar-action">
+        <button class="btn btn-primary" id="newConnBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Yeni bağlantı
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-label">Sunucular</p>
+        <div id="serverList" class="server-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="local-dot"></span>
+        <span>Yerel ve şifreli çalışır</span>
+        <div class="sidebar-version">
+          <span id="appVersion">v1.0.0</span>
+          <span class="win-chip">WIN</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="titlebar-drag page-title">DevPocket SSH</div>
+        <div class="tabstrip titlebar-no-drag" id="tabstrip"></div>
+        <div class="win-actions titlebar-no-drag">
+          <button class="win-btn" id="minBtn" aria-label="Küçült">
+            <svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button class="win-btn" id="maxBtn" aria-label="Büyüt">
+            <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button class="win-btn close" id="closeBtn" aria-label="Kapat">
+            <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <div class="terminal-area">
+          <div class="welcome" id="welcome">
+            <img class="welcome-logo" src="assets/logo1.png" alt="" />
+            <h1>DevPocket <span class="dim">SSH</span></h1>
+            <p>Hızlı, yerel ve şifreli SSH terminali. Sunucuya bağlan, terminali kullan, dosyalarını yönet.</p>
+            <div class="welcome-actions">
+              <button class="btn btn-primary" id="welcomeNewBtn">Sunucuya bağlan</button>
+              <button class="btn btn-secondary" id="welcomeSiteBtn">Web sitesi</button>
+            </div>
+            <div class="welcome-tips">
+              <span><b>Ctrl+Shift+N</b> yeni bağlantı</span>
+              <span><b>Ctrl+Shift+W</b> sekmeyi kapat</span>
+              <span><b>Ctrl+Shift+F</b> dosya paneli</span>
+            </div>
+          </div>
+          <div id="terminalPanes" class="terminal-panes"></div>
+        </div>
+
+        <aside class="files" id="filesPanel" hidden>
+          <div class="files-head">
+            <div class="files-title">
+              <span>Dosyalar</span>
+              <span class="files-count" id="filesCount"></span>
+            </div>
+            <div class="files-actions">
+              <button class="icon-btn" id="filesUpBtn" title="Üst klasör">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+              <button class="icon-btn" id="filesHomeBtn" title="Ana klasör">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+              </button>
+              <button class="icon-btn" id="filesRefreshBtn" title="Yenile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+              </button>
+              <button class="icon-btn" id="filesCloseBtn" title="Paneli kapat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg>
+              </button>
+            </div>
+          </div>
+          <form class="path-row" id="pathForm">
+            <input id="pathInput" type="text" spellcheck="false" autocomplete="off" aria-label="Klasör yolu" />
+          </form>
+          <div class="file-toolbar">
+            <button class="btn btn-secondary btn-sm" id="filesUploadBtn">Yükle</button>
+            <button class="btn btn-secondary btn-sm" id="filesMkdirBtn">Yeni klasör</button>
+          </div>
+          <div class="file-list" id="fileList"></div>
+          <div class="files-progress" id="filesProgress" hidden>
+            <div class="files-progress-label" id="filesProgressLabel"></div>
+            <div class="progress"><div class="progress-fill" id="filesProgressFill"></div></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="statusbar">
+        <div class="status-left">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Bağlı değil</span>
+        </div>
+        <div class="status-mid" id="fingerprintText"></div>
+        <div class="status-right">
+          <span class="status-size" id="termSize">80 × 24</span>
+          <button class="status-btn active" id="sftpToggleBtn" title="Dosya panelini aç/kapat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            SFTP
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Connect dialog -->
+  <div class="overlay" id="connectOverlay" hidden>
+    <form class="modal connect-modal" id="connectForm" autocomplete="off">
+      <div class="modal-head">
+        <div>
+          <h2 id="connectTitle">Yeni bağlantı</h2>
+          <p class="modal-desc">Sunucu bilgilerini gir. Bağlantı doğrudan bu bilgisayardan kurulur.</p>
+        </div>
+        <button type="button" class="icon-btn" id="connectCloseBtn" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Ad</span>
+          <input id="connName" type="text" placeholder="Üretim sunucusu" maxlength="80" />
+        </label>
+        <label class="field">
+          <span>Sunucu</span>
+          <input id="connHost" type="text" placeholder="192.168.1.10 veya sunucu.com" required spellcheck="false" />
+        </label>
+        <label class="field small">
+          <span>Port</span>
+          <input id="connPort" type="number" min="1" max="65535" value="22" required />
+        </label>
+        <label class="field">
+          <span>Kullanıcı</span>
+          <input id="connUser" type="text" placeholder="root" required spellcheck="false" />
+        </label>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth="password">Şifre</button>
+        <button type="button" class="auth-tab" data-auth="key">Özel anahtar</button>
+      </div>
+
+      <div class="auth-panel" id="authPasswordPanel">
+        <label class="field">
+          <span>Şifre</span>
+          <input id="connPassword" type="password" placeholder="Sunucu şifresi" />
+        </label>
+        <label class="check"><input id="saveSecret" type="checkbox" checked /> Şifreyi bu bilgisayarda şifreli sakla</label>
+      </div>
+
+      <div class="auth-panel" id="authKeyPanel" hidden>
+        <label class="field">
+          <span>Anahtar dosyası</span>
+          <div class="input-row">
+            <input id="connKeyPath" type="text" placeholder="C:\Users\...\.ssh\id_ed25519" spellcheck="false" />
+            <button type="button" class="btn btn-secondary btn-sm" id="browseKeyBtn">Seç</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>Anahtar şifresi (varsa)</span>
+          <input id="connPassphrase" type="password" placeholder="Boş bırakılabilir" />
+        </label>
+        <label class="check"><input id="saveSecretKey" type="checkbox" checked /> Anahtar şifresini şifreli sakla</label>
+      </div>
+
+      <label class="check"><input id="saveProfile" type="checkbox" checked /> Sunucuyu listeye kaydet</label>
+
+      <div class="modal-error" id="connectError" hidden></div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="connectCancelBtn">Vazgeç</button>
+        <button type="submit" class="btn btn-primary" id="connectSubmitBtn">Bağlan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Prompt dialog -->
+  <div class="overlay" id="promptOverlay" hidden>
+    <form class="modal prompt-modal" id="promptForm">
+      <h2 id="promptTitle">Yeni ad</h2>
+      <p class="modal-desc" id="promptDesc"></p>
+      <input id="promptInput" type="text" spellcheck="false" autocomplete="off" />
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="promptCancelBtn">Vazgeç</button>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div class="overlay" id="confirmOverlay" hidden>
+    <div class="modal prompt-modal">
+      <h2 id="confirmTitle">Emin misin?</h2>
+      <p class="modal-desc" id="confirmDesc"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Vazgeç</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="bundle.js"></script>
+</body>
+</html>
