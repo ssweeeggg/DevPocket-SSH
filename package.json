@@ -1,7 +1,7 @@
 {
   "name": "devpocket-ssh",
   "productName": "DevPocket SSH",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DevPocket SSH: fast SSH terminal and SFTP file browser for Windows.",
   "author": "DevPocket",
   "license": "MIT",

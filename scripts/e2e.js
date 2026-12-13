@@ -17,6 +17,12 @@ process.on('uncaughtException', (error) => errors.push('main: ' + error.message)
 process.on('unhandledRejection', (error) => errors.push('main-reject: ' + error))
 
 app.whenReady().then(async () => {
+  // The test server makes a new host key on every run.
+  try {
+    fs.rmSync(path.join(app.getPath('userData'), 'known_hosts.json'), { force: true })
+  } catch {
+    // noop
+  }
   await startServer(2222)
   await wait(1500)
 

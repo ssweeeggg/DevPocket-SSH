@@ -161,12 +161,17 @@ ipcMain.handle('ssh:connect', async (event, payload) => {
     if (!privateKey) return { ok: false, error: 'Özel anahtar dosyası seç.' }
   }
 
+  const cleanHost = String(payload.host)
+    .trim()
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+    .replace(/\/.*$/, '')
+
   const knownHosts = readJson(dataFile('known_hosts.json'), {})
-  const hostKey = `${payload.host}:${Number(payload.port) || 22}`
+  const hostKey = `${cleanHost}:${Number(payload.port) || 22}`
   let fingerprint = ''
 
   const config = {
-    host: String(payload.host),
+    host: cleanHost,
     port: Number(payload.port) || 22,
     username: String(payload.username),
     readyTimeout: 20000,
