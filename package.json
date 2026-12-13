@@ -39,7 +39,7 @@
       "package.json"
     ],
     "win": {
-      "icon": "build/icon.png",
+      "icon": "build/icon.ico",
       "executableName": "DevPocket SSH",
       "requestedExecutionLevel": "asInvoker",
       "target": [
@@ -58,8 +58,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "DevPocket SSH",
       "artifactName": "DevPocket-SSH-Setup-${version}.${ext}",
-      "installerIcon": "build/icon.png",
-      "uninstallerIcon": "build/icon.png"
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     }
   }
 }
