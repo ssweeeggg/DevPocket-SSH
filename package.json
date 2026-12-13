@@ -10,7 +10,8 @@
   "scripts": {
     "start": "npm run build:renderer && electron .",
     "build:renderer": "esbuild renderer/app.js --bundle --outfile=renderer/bundle.js --format=iife --target=chrome120 && node scripts/copy-assets.js",
-    "dist": "npm run build:renderer && electron-builder --win"
+    "dist": "npm run build:renderer && electron-builder --win",
+    "demo": "node scripts/demo-server.js"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
@@ -45,7 +46,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
